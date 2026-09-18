@@ -5,7 +5,9 @@
 #' @param id,input,output,session Internal parameters for {shiny}.
 #'
 #' @noRd
-#'
+#' @import bsicons
+#' @import shinyWidgets
+#' @import shinycssloaders
 #' @importFrom shiny NS tagList
 mod_distribDiffModule_ui <- function(id){
   ns <- NS(id)
@@ -17,287 +19,126 @@ mod_distribDiffModule_ui <- function(id){
                               width = 3,
                               shinydashboard::box(
                                 width = NULL,
-                                title = 'Parameters',
-
+                                title = tagList("Global settings",
+                                bsplus::shiny_iconlink() %>%
+                                    bsplus::bs_embed_popover(
+                                      title = "What these control", 
+                                      content =  "Distribution determines what’s simulated. Alpha and nsim control inference threshold and simulation precision (larger nsim will increase run time).", 
+                                      placement ="right"
+                                      )),
+                                collapsible = T,
                                 shinyWidgets::pickerInput(
                                   inputId = ns('dist'),
                                   label = 'Select Distribution:',
-                                  choices = c(
-                                    'Beta' = "beta",
-                                    'Gaussian' = "norm",
-                                    'Weibull' = "Weib",
-                                    "Log Normal" = "lnorm"
-                                  ),
+                                  choices = c('Gaussian' = "norm",
+                                              'Weibull' = "weibull",
+                                              'Log-normal' = "lnorm",
+                                              'Beta' = "beta",
+                                              'Gamma' = "gamma"),
                                   selected = 'norm'
-                                ) %>%
-                                  bsplus::shinyInput_label_embed(
-                                    bsplus::shiny_iconlink() %>%
-                                      bsplus::bs_embed_popover(
-                                        title = "More info", content = "Parent distribution from which samples are drawn. Gaussian (AKA normal), Weibull, Beta, or log-normal", placement ="right"
-                                )),
-
-                                shiny::numericInput(
+                                ),
+                                
+                                shinyWidgets::sliderTextInput(
                                   inputId = ns('alpha'),
                                   label = 'Significance level',
-                                  min = 0.00000000000000001,
-                                  max = 0.5,
-                                  value = 0.05
-                                ) %>%
-                                  bsplus::shinyInput_label_embed(
-                                    bsplus::shiny_iconlink() %>%
-                                      bsplus::bs_embed_popover(
-                                        title = "More info", content = "Significance level or p-value cut-off level. Please note this app does not account for any multiple testing; corrections should be made outside of the app (e.g. manually apply a Bonferroni correction)", placement ="right"
-                                  )),
-
-                                shiny::sliderInput(
-                                  ns("n"),
-                                  label = "Total number of samples in group A and group B",
-                                  min = 5,
-                                  max = 500,
-                                  value = c(20, 40),
-                                  step = 5
-                                ) %>%
-                                  bsplus::shinyInput_label_embed(
-                                    bsplus::shiny_iconlink() %>%
-                                      bsplus::bs_embed_popover(
-                                        title = "More info", content = "The total number of samples in group 'A' (left slider) and group 'B' (right slider). Sample sizes for the modes within each group are calcualted as floor(n*p) in mode 1 and floor(n*[1-p]) in mode 2", placement ="right"
-                                )),
-
-                                shiny::conditionalPanel(
-                                  condition = sprintf('input["%s"] == "norm"', ns("dist")),
-                                  shiny::sliderInput(
-                                    ns("p1"),
-                                    label = "Proportion in mode 1 group A",
-                                    min = 0.01,
-                                    max = 0.99,
-                                    value = .5,
-                                    step = .01
-                                  )  %>% bsplus::shinyInput_label_embed(
-                                    bsplus::shiny_iconlink() %>%
-                                      bsplus::bs_embed_popover(
-                                        title = "More info", content = "The proportion in mode 2 is 1 minus the user supplied proportion", placement ="right"
-                                      )
-                                  ),
-                                  shiny::sliderInput(
-                                    ns("p2"),
-                                    label = "Proportion in mode 1 group B",
-                                    min = 0.01,
-                                    max = 0.99,
-                                    value = .5,
-                                    step = .01
-                                  )   %>% bsplus::shinyInput_label_embed(
-                                    bsplus::shiny_iconlink() %>%
-                                      bsplus::bs_embed_popover(
-                                        title = "More info", content = "The proportion in mode 2 is 1 minus the user supplied proportion", placement ="right"
-                                      )
-                                  ),
-
-                                  shiny::sliderInput(
-                                    ns("mus1"),
-                                    label = "Mean of mode 1 and mode 2 group A",
-                                    value = c(0, 3),
-                                    min = 0,
-                                    max = 100
-                                  ),
-                                  shiny::sliderInput(
-                                    ns("sds1"),
-                                    label = "SD of mode 1 and mode 2 group A",
-                                    value = c(.5, .5),
-                                    min = .5,
-                                    max = 10
-                                  ),
-                                  shiny::sliderInput(
-                                    ns("mus2"),
-                                    label = "Mean of mode 1 and mode 2 group B",
-                                    value = c(2, 10),
-                                    min = 0,
-                                    max = 100
-                                  ),
-                                  shiny::sliderInput(
-                                    ns("sds2"),
-                                    label = "SD of mode 1 and mode 2 group B",
-                                    value = c(.5, 2),
-                                    min = .5,
-                                    max = 10
-                                )),
-
-                                shiny::conditionalPanel(
-                                  condition = sprintf('input["%s"] == "lnorm"', ns("dist")),
-                                  shiny::sliderInput(
-                                    ns("p1"),
-                                    label = "Proportion in mode 1 group A",
-                                    min = 0.01,
-                                    max = 0.99,
-                                    value = .5,
-                                    step = .01
-                                  )   %>% bsplus::shinyInput_label_embed(
-                                    bsplus::shiny_iconlink() %>%
-                                      bsplus::bs_embed_popover(
-                                        title = "More info", content = "The proportion in mode 2 is 1 minus the user supplied proportion", placement ="right"
-                                      )
-                                  ),
-                                  shiny::sliderInput(
-                                    ns("p2"),
-                                    label = "Proportion in mode 1 group B",
-                                    min = 0.01,
-                                    max = 0.99,
-                                    value = .5,
-                                    step = .01
-                                  )   %>% bsplus::shinyInput_label_embed(
-                                    bsplus::shiny_iconlink() %>%
-                                      bsplus::bs_embed_popover(
-                                        title = "More info", content = "The proportion in mode 2 is 1 minus the user supplied proportion", placement ="right"
-                                      )
-                                  ),
-                                  shiny::sliderInput(
-                                    ns("mus1"),
-                                    label = "Mean of mode 1 and mode 2 group A",
-                                    value = c(0, 3),
-                                    min = 0,
-                                    max = 100
-                                  ),
-                                  shiny::sliderInput(
-                                    ns("sds1"),
-                                    label = "SD of mode 1 and mode 2 group A",
-                                    value = c(.5, .5),
-                                    min = .5,
-                                    max = 10
-                                  ),
-                                  shiny::sliderInput(
-                                    ns("mus2"),
-                                    label = "Mean of mode 1 and mode 2 group B",
-                                    value = c(2, 10),
-                                    min = 0,
-                                    max = 100
-                                  ),
-                                  shiny::sliderInput(
-                                    ns("sds2"),
-                                    label = "SD of mode 1 and mode 2 group B",
-                                    value = c(.5, 2),
-                                    min = .5,
-                                    max = 10
-                                  )
+                                  choices = c(0.00000001,0.0001, 0.001,0.01,0.05,0.1,0.2),
+                                  selected = 0.05
                                 ),
-
-
-                                shiny::conditionalPanel(
-                                  condition = sprintf('input["%s"] == "beta"', ns("dist")),
-                                  shiny::sliderInput(
-                                    ns("sp1"),
-                                    label = "Shape parameters group A",
-                                    value = c(.5, .75),
-                                    min = .05,
-                                    max = 10,
-                                    step = 0.05
-                                  ),
-                                  shiny::sliderInput(
-                                    ns("sp2"),
-                                    label = "Shape parameters group B",
-                                    value = c(.25, 1),
-                                    min = .05,
-                                    max = 10,
-                                    step = 0.05
-                                  )
-                                ),
-
-                                shiny::conditionalPanel(
-                                  condition = sprintf('input["%s"] == "Weib"', ns("dist")),
-                                  shiny::sliderInput(
-                                    ns("p1"),
-                                    label = "Proportion in mode 1 group A",
-                                    min = 0.01,
-                                    max = 0.99,
-                                    value = 0.5,
-                                    step = 0.01
-                                  )   %>% bsplus::shinyInput_label_embed(
-                                    bsplus::shiny_iconlink() %>%
-                                      bsplus::bs_embed_popover(
-                                        title = "More info", content = "The proportion in mode 2 is 1 minus the user supplied proportion", placement ="right"
-                                      )
-                                  ),
-                                  shiny::sliderInput(
-                                    ns("p2"),
-                                    label = "Proportion in mode 1 group B",
-                                    min = 0.01,
-                                    max = 0.99,
-                                    value = 0.5,
-                                    step = 0.01
-                                  )   %>% bsplus::shinyInput_label_embed(
-                                    bsplus::shiny_iconlink() %>%
-                                      bsplus::bs_embed_popover(
-                                        title = "More info", content = "The proportion in mode 2 is 1 minus the user supplied proportion", placement ="right"
-                                      )
-                                  ),
-                                  shiny::sliderInput(
-                                    ns("sps1"),
-                                    label = "Shape parameter of mode 1 and mode 2 group A",
-                                    value = c(1, 1.5),
-                                    min = 0.01,
-                                    max = 10
-                                  ),
-                                  shiny::sliderInput(
-                                    ns("scs1"),
-                                    label = "Scale parameter of mode 1 and mode 2 group A",
-                                    value = c(1, 5),
-                                    min = 0.01,
-                                    max = 10
-                                  ),
-                                  shiny::sliderInput(
-                                    ns("sps2"),
-                                    label = "Shape parameter of mode 1 and mode 2 group B",
-                                    value = c(2, 3),
-                                    min = 0.01,
-                                    max = 10
-                                  ),
-                                  shiny::sliderInput(
-                                    ns("scs2"),
-                                    label = "Scale parameter of mode 1 and mode 2 group B",
-                                    value = c(2, 10),
-                                    min = 0.01,
-                                    max = 10
-                                  )
-                                ),
-
-                                shiny::numericInput(
+                                
+                                shinyWidgets::sliderTextInput(
                                   inputId = ns('nsim'),
                                   label = 'Number of Simulations',
-                                  min = 5,
-                                  max = 5000,
-                                  value = 10
-                                )  %>%
-                                  bsplus::shinyInput_label_embed(
-                                    bsplus::shiny_iconlink() %>%
-                                      bsplus::bs_embed_popover(
-                                        title = "More info", content = "Number of simulations to run for estimation of power and false positive rate. The more simulations the more accurate and precise the estimates will be, but run time will increase", placement ="right"
-                                      )
+                                  choice = c(10,50,100,500,1000,5000),
+                                  selected = 100
+                                ) 
+                                
+                              ),
+                              
+                            shinydashboard::box(
+                                
+                                width = NULL,
+                                title = tagList( tags$span(style = "color:#5858b9", "Mixture 1"),
+                                                bsplus::shiny_iconlink() %>%
+                                                  bsplus::bs_embed_popover(
+                                                    title = "What these control", 
+                                                    content =  "Mean, standard deviation, and sample size for first and second modes of the first mixture/group shown in blue", 
+                                                    placement ="right"
+                                                  )),
+                                div(class = paste0("param-grid-", 1),
+                                    # Header row
+                                    div(style = "display: flex; align-items: center; gap: 8px;",
+                                        tags$div(style = "width: 80px;", ""),
+                                        tags$div(class = "colhead", style = "width: 80px;", "Mean"),
+                                        tags$div(class = "colhead", style = "width: 80px;", "SD"),
+                                        tags$div(class = "colhead", style = "width: 80px;", "n")
+                                    ),
+                                    # Mode 1 row
+                                    div(style = "display: flex; align-items: center; gap: 8px;",
+                                        tags$div(class = "mode-label", style = "width: 80px; margin-bottom: 16px;", "Mode 1"),
+                                        numericInput(ns("mean1_1"), label = NULL, value = 0,  step = 0.1, width = "80px"),
+                                        numericInput(ns("sd1_1"),   label = NULL, value = 1,  step = 0.1, min = 0.00001, width = "80px"),
+                                        numericInput(ns("n1_1"),    label = NULL, value = 15, step = 1,   min = 2, width = "80px")
+                                    ),
+                                    # Mode 2 row
+                                    div(style = "display: flex; align-items: center; gap: 8px;",
+                                        tags$div(class = "mode-label", style = "width: 80px; margin-bottom: 16px;", "Mode 2"),
+                                        numericInput(ns("mean2_1"), label = NULL, value = 4, step = 0.1, width = "80px"),
+                                        numericInput(ns("sd2_1"),   label = NULL, value = 4, step = 0.1, min = 0.00001, width = "80px"),
+                                        numericInput(ns("n2_1"),    label = NULL, value = 15, step = 1,  min = 2, width = "80px")
+                                    )
+                                ),collapsible = T),
+                              
+                            
+                            shinydashboard::box(
+                              
+                              width = NULL,
+                              title = tagList( tags$span(style = "color:#b95858", "Mixture 2"),
+                                               bsplus::shiny_iconlink() %>%
+                                                 bsplus::bs_embed_popover(
+                                                   title = "What these control", 
+                                                   content =  "Mean, standard deviation, and sample size for first and second modes of the second mixture/group shown in red", 
+                                                   placement ="right"
+                                                 )),
+                              div(class = paste0("param-grid-", 1),
+                                  # Header row
+                                  div(style = "display: flex; align-items: center; gap: 8px;",
+                                      tags$div(style = "width: 80px;", ""),
+                                      tags$div(class = "colhead", style = "width: 80px;", "Mean"),
+                                      tags$div(class = "colhead", style = "width: 80px;", "SD"),
+                                      tags$div(class = "colhead", style = "width: 80px;", "n")
                                   ),
-
-                                shiny::numericInput(
-                                  inputId = ns('nperm'),
-                                  label = 'Number of bootstraps and/or permutations',
-                                  min = 5,
-                                  max = 5000,
-                                  value = 10
-                                ) %>%
-                                  bsplus::shinyInput_label_embed(
-                                    bsplus::shiny_iconlink() %>%
-                                      bsplus::bs_embed_popover(
-                                        title = "More info", content = "Number of bootstrap datatsets to create for tests that utilize resampling. The higher this is the more accurate the results but the longer the run time", placement ="right"
-                                      )
+                                  # Mode 1 row
+                                  div(style = "display: flex; align-items: center; gap: 8px;",
+                                      tags$div(class = "mode-label", style = "width: 80px; margin-bottom: 16px;", "Mode 1"),
+                                      numericInput(ns("mean1_2"), label = NULL, value = 0,  step = 0.1, width = "80px"),
+                                      numericInput(ns("sd1_2"),   label = NULL, value = 4,  step = 0.1, min = 0.00001, width = "80px"),
+                                      numericInput(ns("n1_2"),    label = NULL, value = 15, step = 1,   min = 2, width = "80px")
                                   ),
-
+                                  # Mode 2 row
+                                  div(style = "display: flex; align-items: center; gap: 8px;",
+                                      tags$div(class = "mode-label", style = "width: 80px; margin-bottom: 16px;", "Mode 2"),
+                                      numericInput(ns("mean2_2"), label = NULL, value = 4, step = 0.1, width = "80px"),
+                                      numericInput(ns("sd2_2"),   label = NULL, value = 0.25, step = 0.1, min = 0.00001, width = "80px"),
+                                      numericInput(ns("n2_2"),    label = NULL, value = 15, step = 1,  min = 2, width = "80px")
+                                  )
+                              ),collapsible = T),
+                            
+                            
+                            shinydashboard::box(
+                              
+                              width = NULL,
+                              title = tagList( "Test selection",
+                                               bsplus::shiny_iconlink() %>%
+                                                 bsplus::bs_embed_popover(
+                                                   title = "What these control", 
+                                                   content =  "Three sets of tests to choose from. You may pick as many as you want and you may select more than one type of test (e.g. a mean difference and a variance difference), but it will increase run time.", 
+                                                   placement ="right"
+                                                 )),
                                 shinyWidgets::pickerInput(
                                   inputId = ns('effect'),
                                   label = 'Select Effect:',
-                                  choices = c('Mean', 'Variance', 'Distribution'),
-                                  selected = 'Mean'
-                                ) %>%
-                                  bsplus::shinyInput_label_embed(
-                                    bsplus::shiny_iconlink() %>%
-                                      bsplus::bs_embed_popover(
-                                        title = "More info", content = "Drop down menu that will bring up options to test for mean differences, variance, and/or distribution differneces", placement ="right"
-                                      )
-                                  ),
+                                  choices = c('Mean differences' = "Mean", 'Unequal variances' = "Variance", 'Different distributions' = "Distribution")
+                                ),
 
                                 shiny::conditionalPanel(
                                   condition = sprintf('input["%s"] == "Distribution"', ns("effect")),
@@ -307,42 +148,50 @@ mod_distribDiffModule_ui <- function(id){
                                     choices = c('Anderson-Darling' = "ad",
                                                'Kolmogorov–Smirnov' = "ks",
                                                'Cramer-Von Mises' = "cvm",
-                                               'DTS' = "dts")
+                                               'DTS' = "dts",
+                                               "Wasserstein test" = "wass",
+                                               "Kuiper test" = "kuiper")
                                   )
-                                ),
+                                  ),
 
                                 shiny::conditionalPanel(
-                                  condition = sprintf('input["%s"] == "Mean"', ns("effect")),
+                                  condition = sprintf('input["%s"] == "Mean"', ns('effect')),
                                   shiny::checkboxGroupInput(
                                     inputId = ns('meaneff'),
                                     label = 'Mean Methods',
-                                    choices = c('ANOVA',
-                                                'Non-parametric ANOVA',
-                                                'Permutations (Raw)'),
-                                    selected = 'ANOVA'
+                                    choices = c("Welch's t-test" = "welch",
+                                                "Student's t-test" = 'ANOVA',
+                                                "Ranked t-test" = 'Non-parametric ANOVA',
+                                                "Permutation test of the mean" = 'Permutations (Raw)')
                                   )
                                 ),
-
+                                
                                 shiny::conditionalPanel(
-                                  condition = sprintf('input["%s"] == "Variance"', ns("effect")),
+                                  condition = sprintf('input["%s"] == "Variance"', ns('effect')),
                                   shiny::checkboxGroupInput(
                                     inputId = ns('vareff'),
                                     label = 'Variance Methods',
-                                    choices = c('Levene',
-                                                'Permutations (MAD)'),
-                                    # 'Permutation (Gini Index)'),
-                                    selected = 'Levene'
+                                    choices = c("Levene's test" = "levene",
+                                                "Bartlett's test" = "bartlett",
+                                                "F-test" = "f_test",
+                                                "Fligner-Killeen test" = "fligner",
+                                                'Permutations (MAD)',
+                                                'Permutations (Gini Index)',
+                                                'Permutations (SD)')
                                   )
                                 ),
-
-                                shiny::h5("To run simulations, be sure all of your parameters are set as desired and hit the 'Run Simulation' button. Please be patient as simualtions can take awhile to run."),
-
-                                shinyWidgets::actionBttn(inputId = ns("runsim3"),
-                                                         label = "Run Simulation",
-                                                         style = "gradient",
-                                                         color = "primary",
-                                                         size = "sm"),
-
+                              shiny::h5("To run simulations, be sure all of your parameters are set as desired and hit the 'Run Simulation' button. Please be patient as simualtions can take awhile to run."),
+                              
+                              shinyWidgets::actionBttn(inputId = ns("runsim3"),
+                                                       label = "Run Simulation",
+                                                       style = "gradient",
+                                                       color = "primary",
+                                                       size = "sm"),
+                              collapsible = T),
+                            
+                            shinydashboard::box(
+                              
+                              width = NULL,
 
                                 shiny::h5("To save parameters, enter file name and click the Download button:"),
 
@@ -358,15 +207,13 @@ mod_distribDiffModule_ui <- function(id){
                                   style = "gradient",
                                   color = "primary",
                                   size = "sm"
-                                )
-                              ) # END BOX
+                                ),
+                              collapsible = T)
                             ), # END FIRST COLUMN
 
                             shiny::column(
                               width = 9,
                               shinydashboard::box(width = NULL,
-                                                  title = 'Comparing two Bimodal Groups',
-                                                  # verbatimTextOutput(ns('description')),
                                                   plotly::plotlyOutput(ns("pplt")),
                                                   DT::dataTableOutput(ns("paramsTable"))
                               ) # END box
@@ -381,183 +228,195 @@ mod_distribDiffModule_ui <- function(id){
 mod_distribDiffModule_server <- function(id){
   moduleServer( id, function(input, output, session){
     vals <- reactiveValues(ss = data.frame(Test=rep("Example of selected tests",2), Sample.sizes = "[n1, n2]",value=c(1,0),variable=c("Power","FP")),
-                           tbl = data.frame(Distribution = "TBD",Parameters_Group_A = c(""),Parameters_Group_B = c(""), Test="Example of selected tests", Power=1,FP = 0, "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]"))
+                           tbl = data.frame(Distribution = "TBD",Parameters_Group_A = c(""),Parameters_Group_B = c(""), Test="Example of selected tests", Power=1,FP = 0, "Sample.sizes" = "[n1, n2]"))
 
     #If any params are reset, the output plot should be reset accordingly
-    observeEvent(input$dist ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-    observeEvent(input$n ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-    observeEvent(input$mus1 ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-    observeEvent(input$sds1 ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-    observeEvent(input$sps1 ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-    observeEvent(input$scs1 ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-    observeEvent(input$sp1 ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-    observeEvent(input$p1 ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-    observeEvent(input$mus2 ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-    observeEvent(input$sds2 ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-    observeEvent(input$sps2 ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-    observeEvent(input$scs2 ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-    observeEvent(input$sp2 ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-    observeEvent(input$p2 ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-    observeEvent(input$nperm ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-    observeEvent(input$nsim ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-    observeEvent(input$alpha ,{vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", Proportions = "[p1, p2]",value=c(1,0),variable=c("Power","FP"))})
-
+    observeEvent(c(input$nsim, input$alpha,
+                   input$mean1_1, input$sd1_1, input$n1_1,
+                   input$mean2_1, input$sd2_1, input$n2_1,
+                   input$mean1_2, input$sd1_2, input$n1_2,
+                   input$mean2_2, input$sd2_2, input$n2_2),
+                 {vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", value=c(1,0),variable=c("Power","FP"))})
+   
+    observeEvent(input$dist,{
+      vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", value=c(1,0),variable=c("Power","FP"))
+      mean_min = case_when(input$dist != "norm" ~ 0.00001,
+                           .default = NULL)
+      mean_max = case_when(input$dist == "beta" ~ 0.99999,
+                           .default = NULL)
+      
+      init_mean1 = case_when(input$dist == "norm" ~ 0,
+                             input$dist == "beta" ~ 0.2,
+                             TRUE ~ 1)
+      
+      init_mean2 = case_when(input$dist == "beta" ~ 0.8,
+                             TRUE ~ 4)
+      
+      init_sd1 = case_when(input$dist == "beta" ~ 0.1,
+                           TRUE ~ 1)
+      
+      init_sd2 = case_when(input$dist == "beta" ~ 0.05,
+                           TRUE ~ 2)
+      
+      updateNumericInput(session,"mean1_1",min = mean_min,max=mean_max,value = init_mean1)
+      updateNumericInput(session,"mean2_1",min = mean_min,max=mean_max, value = init_mean2)
+      
+      updateNumericInput(session,"mean1_2",min = mean_min,max=mean_max,value = init_mean1*0.5)
+      updateNumericInput(session,"mean2_2",min = mean_min,max=mean_max, value = init_mean2*0.5)
+      
+      
+      sd1_max = case_when(input$dist == "beta" ~ sqrt(input$mean1*(1-input$mean1))*0.999,
+                          TRUE~ 0.00001) # For beta: sd^2 must be < mean*(1-mean)
+      sd2_max = case_when(input$dist == "beta" ~ sqrt(input$mean2*(1-input$mean2))*0.999,
+                          TRUE~ 0.00001) # For beta: sd^2 must be < mean*(1-mean)
+      
+      updateNumericInput(session,"sd1_1",min = 0.00001,max=sd1_max,value = init_sd1)
+      updateNumericInput(session,"sd2_1",min = 0.00001,max=sd2_max,value = init_sd2)
+      
+      
+      updateNumericInput(session,"sd1_2",min = 0.00001,max=sd1_max,value = init_sd1*0.5)
+      updateNumericInput(session,"sd2_2",min = 0.00001,max=sd2_max,value = init_sd2*0.5)
+      
+      },ignoreInit = TRUE)  
+      
+      
+    
+    
     observeEvent(input$runsim3,{
-      if(input$dist %in% c("norm","lnorm")){
-        param = list(p_1 = input$p1,p_2=input$p2,
-                     mu1_1 = input$mus1[1],
-                     mu2_1 = input$mus1[2],
-                     mu1_2 = input$mus2[1],
-                     mu2_2 = input$mus2[2],
-                     sd1_1 = input$sds1[1],
-                     sd2_1 = input$sds1[2],
-                     sd1_2 = input$sds2[1],
-                     sd2_2 = input$sds2[2])
+        validate(need(length(c(input$meaneff,
+                               input$vareff,
+                               input$meanvar)),"Please select a test"))
+      
+        showPageSpinner()
+        params = list(group1 = list(list(mean = input$mean1_1,sd = input$sd1_1),list(mean = input$mean2_1,sd = input$sd2_1)),
+                     group2 = list(list(mean = input$mean1_2,sd = input$sd1_2),list(mean = input$mean2_2,sd = input$sd2_2)))
 
-        ## est_pow_2samp.R was written to accpt LNorm, mkaing the switch here instead of changing all functions.
-        ## long-term maintenance need to harmonize these
-        dist.pass = ifelse(input$dist == "lnorm","LNnorm",input$dist)
-        calcs = data.frame(as.data.frame(est_pow_2samp(input$n[1],
-                                                           input$n[2],
-                                                           input$alpha,
-                                                           input$nsim,
-                                                           modes = 2,
-                                                           dist = dist.pass,
-                                                           params = param,
-                                                           c(input$meaneff,
+        calcs = data.frame(data.frame(est_pow_2_mixtures(n_group1 = c(input$n1_1,input$n2_1),
+                                                            n_group2 = c(input$n1_2,input$n2_2),
+                                                            alpha = input$alpha,
+                                                            nsim = input$nsim,
+                                                            dist = input$dist,
+                                                            params = params,
+                                                            tests = c(input$meaneff,
                                                              input$vareff,
-                                                             input$meanvar),
-                                                             input$nperm)),
-                              Sample.sizes = paste0("[",input$n[1],", ", input$n[2],"]"),
-                              Proportions = paste0("[",input$p1,", ", input$p1,"]"),
-                              Parameters_Group_A = paste(paste0("mus: ",paste(input$mus1,collapse=", ")),paste0("sds: ",paste(input$sds1,collapse=", ")),collapse="; "),
-                              Parameters_Group_B = paste(paste0("mus: ",paste(input$mus2,collapse=", ")),paste0("sds: ",paste(input$sds2,collapse=", ")),collapse="; "))
-
-      } else {
-        if(input$dist == "beta"){
-
-          param = list(s1_1 = input$sp1[1],s2_1 = input$sp1[2],
-                       s1_2 = input$sp2[1],s2_2 = input$sp2[2])
-
-          calcs =  data.frame(as.data.frame(est_pow_2samp(input$n[1],
-                                                              input$n[2],
-                                                              input$alpha,
-                                                              input$nsim,
-                                                              modes = 2,
-                                                              dist= 'beta',
-                                                              params=param,
-                                                              c(input$meaneff,input$vareff,input$meanvar),
-                                                              input$nperm)),
-                                 Sample.sizes = paste0("[",input$n[1],", ", input$n[2],"]"),
-                                 Proportions = paste0("[",input$p1,", ", input$p1,"]"),
-                                 Parameters_Group_A = paste0("mus: ",paste(input$sp1,collapse=", ")),
-                                 Parameters_Group_B = paste0("mus: ",paste(input$sp2,collapse=", ")))
-        } else {
-          if(input$dist == "Weib"){
-            param = list(p_1 = input$p1,p_2=input$p2,
-                         sp1_1 = input$sps1[1],
-                         sp2_1 = input$sps1[2],
-                         sc1_1 = input$scs1[1],
-                         sc2_1 = input$scs1[2],
-                         sp1_2 = input$sps2[1],
-                         sp2_2 = input$sps2[2],
-                         sc1_2 = input$scs2[1],
-                         sc2_2 = input$scs2[2])
-
-            calcs = data.frame(as.data.frame(est_pow_2samp(input$n[1],
-                                                               input$n[2],
-                                                               input$alpha,
-                                                               input$nsim,
-                                                               modes = 2,
-                                                               dist = 'weib',
-                                                               params = param,
-                                                               c(input$meaneff,
-                                                                 input$vareff,
-                                                                 input$meanvar),
-                                                                 input$nperm)),
-                                  Sample.sizes = paste0("[",input$n[1],", ", input$n[2],"]"),
-                                  Proportions = paste0("[",input$p1,", ", input$p1,"]"),
-                                  Parameters_Group_A = paste(paste0("Shapes: ",paste(input$sps1,collapse=", ")),paste0("Scales: ",paste(input$scs1,collapse=", ")),collapse="; "),
-                                  Parameters_Group_B = paste(paste0("Shapes: ",paste(input$sps2,collapse=", ")),paste0("Scales: ",paste(input$scs2,collapse=", ")),collapse="; "))
-
-          }
-        }
-      }
+                                                             input$meanvar))),
+                              Sample.sizes = paste0("[",input$n1_1,"/",input$n2_1,", ",input$n1_1,"/",input$n2_1,"]"),
+                              Parameters_Group_A = paste(paste(names(unlist(params$group1)), unlist(params$group1), sep = ": "),collapse=" "),
+                              Parameters_Group_B = paste(paste(names(unlist(params$group2)), unlist(params$group2), sep = ": "),collapse=" "))
+        
+      hidePageSpinner()
+        
       vals$ss = vals$ss[vals$ss$Test != "Example of selected tests",]
       vals$tbl = vals$tbl[vals$tbl$Test != "Example of selected tests",]
-
-      vals$ss <- reshape2::melt(calcs,id.vars=c("Test","Sample.sizes","Parameters_Group_A","Parameters_Group_B","Proportions"))
+      vals$ss <- reshape2::melt(calcs,id.vars=c("Test","Sample.sizes","Parameters_Group_A","Parameters_Group_B"))
       calcs$Distribution = input$dist
-
       vals$tbl <-  rbind(vals$tbl,calcs)
     })
 
-
     output$pplt <- plotly::renderPlotly({
-      p1 = ggplot2::ggplot() +
+      
+      validate(
+        need(is.numeric(input$mean1_1) ,
+             "Plots will update once all distribution parameters are entered"),
+        need(is.numeric(input$mean2_1) ,
+             "Plots will update once all distribution parameters are entered"),
+        need(is.numeric(input$mean1_2) ,
+             "Plots will update once all distribution parameters are entered"),
+        need(is.numeric(input$mean2_2) ,
+             "Plots will update once all distribution parameters are entered"),
+        need(is.numeric(input$sd1_1) ,
+             "Plots will update once all distribution parameters are entered"),
+        need(is.numeric(input$sd2_1) ,
+             "Plots will update once all distribution parameters are entered"),
+        need(is.numeric(input$sd1_2) ,
+             "Plots will update once all distribution parameters are entered"),
+        need(is.numeric(input$sd2_2) ,
+             "Plots will update once all distribution parameters are entered"),
+        need(is.numeric(input$n1_1) ,
+             "Plots will update once all distribution parameters are entered"),
+        need(is.numeric(input$n2_1) ,
+             "Plots will update once all distribution parameters are entered"),
+        need(is.numeric(input$n1_2) ,
+             "Plots will update once all distribution parameters are entered"),
+        need(is.numeric(input$n2_2) ,
+             "Plots will update once all distribution parameters are entered")
+      )
+      
+      params.all <- list(group1 = list(list(mean = input$mean1_1,sd = input$sd1_1),list(mean = input$mean2_1,sd = input$sd2_1)),
+                    group2 = list(list(mean = input$mean1_2,sd = input$sd1_2),list(mean = input$mean2_2,sd = input$sd2_2)))
+      
+      params <- try(list(group1 = convert_params(input$dist,params.all$group1),
+                        group2 = convert_params(input$dist,params.all$group2)))
+      
+      xmin <- case_when(input$dist == "norm" ~ min(c(input$mean1_1,input$mean2_1,input$mean1_2,input$mean2_2))-
+                          3*max(c(input$sd1_1,input$sd2_1,input$sd1_2,input$sd2_2)),
+                        TRUE ~ 0.0001)
+      
+      xmax <- case_when(input$dist == "norm" ~ max(c(input$mean1_1,input$mean2_1,input$mean1_2,input$mean2_2))+
+                          3*max(c(input$sd1_1,input$sd2_1,input$sd1_2,input$sd2_2)),
+                        input$dist == "beta" ~ 1,
+                        TRUE ~ max(c(input$mean1_1,input$mean2_1,input$mean1_2,input$mean2_2))+
+                          5*max(c(input$sd1_1,input$sd2_1,input$sd1_2,input$sd2_2)))
+      
+      p <- list(input$n1_1/(input$n1_1 + input$n2_1), input$n1_2/(input$n1_2 + input$n2_2))
+
+      dens_funs <- switch(
+        input$dist,
+        
+        norm = list(
+          f1 = function(x){ dnorm(x, mean = params$group1[[1]]$mean, sd = params$group1[[1]]$sd)*p[[1]] +
+              dnorm(x, mean = params$group1[[2]]$mean, sd = params$group1[[2]]$sd)*(1-p[[1]])},
+          f2 = function(x){ dnorm(x, mean = params$group2[[1]]$mean, sd = params$group2[[1]]$sd)*p[[2]] +
+              dnorm(x, mean = params$group2[[2]]$mean, sd = params$group2[[2]]$sd)*(1-p[[2]])}
+        ),
+        
+        weibull = list(
+          f1 = function(x){ dweibull(x, shape = params$group1[[1]]$shape, scale = params$group1[[1]]$scale)*p[[1]] +
+              dweibull(x, shape = params$group1[[2]]$shape, scale = params$group1[[2]]$scale)*(1-p[[1]])},
+          f2 = function(x){ dweibull(x, shape = params$group2[[1]]$shape, scale = params$group2[[1]]$scale)*p[[2]] +
+            dweibull(x, shape = params$group2[[2]]$shape, scale = params$group2[[2]]$scale)*(1-p[[2]])}
+        ),
+        
+        lnorm = list(
+          f1 = function(x){ dlnorm(x, meanlog = params$group1[[1]]$meanlog, sdlog = params$group1[[1]]$sdlog)*p[[1]] +
+              dlnorm(x, meanlog = params$group1[[2]]$meanlog, sdlog = params$group1[[2]]$sdlog)*(1-p[[1]])},
+          f2 = function(x){ dlnorm(x, meanlog = params$group2[[1]]$meanlog, sdlog = params$group2[[1]]$sdlog)*p[[2]] +
+              dlnorm(x, meanlog = params$group2[[2]]$meanlog, sdlog = params$group2[[2]]$sdlog)*(1-p[[2]])}
+        ),
+        
+        gamma = list(
+          f1 = function(x){ dgamma(x, shape = params$group1[[1]]$shape, scale = params$group1[[1]]$scale)*p[[1]] +
+              dgamma(x, shape = params$group1[[2]]$shape, scale = params$group1[[2]]$scale)*(1-p[[1]])},
+          f2 = function(x){ dgamma(x, shape = params$group2[[1]]$shape, scale = params$group2[[1]]$scale)*p[[2]] +
+              dgamma(x, shape = params$group2[[2]]$shape, scale = params$group2[[2]]$scale)*(1-p[[2]])}
+        ),
+        
+        beta = list(
+          f1 = function(x){ dbeta(x, shape1 = params$group1[[1]]$shape1, shape2 = params$group1[[1]]$shape2)*p[[1]] +
+              dbeta(x, shape1 = params$group1[[2]]$shape1, shape2 = params$group1[[2]]$shape2)*(1-p[[1]])},
+          f2 = function(x){ dbeta(x, shape1 = params$group2[[1]]$shape1, shape2 = params$group2[[1]]$shape2)*p[[2]] +
+              dbeta(x, shape1 = params$group2[[2]]$shape1, shape2 = params$group2[[2]]$shape2)*(1-p[[2]])}
+        )
+      )
+
+      
+      p1 <- ggplot2::ggplot() +
         ggplot2::theme_classic(14) +
         ggplot2::ylab("Population density") +
         ggplot2::xlab("Modes") +
-        ggplot2::theme(legend.text = ggplot2::element_text(10))
-
-      if(input$dist == "norm"){
-        p1 = p1 + ggplot2::stat_function(fun = function(x) {(dnorm(x, mean = input$mus1[1], sd = input$sds1[1]) * input$p1)  +
-            (dnorm(x, mean = input$mus1[2], sd = input$sds1[2]) * (1-input$p1)) },
-            alpha=0.5,linewidth=0.7,color = "black") +
-
-          ggplot2::stat_function(fun = function(x) {(dnorm(x, mean = input$mus2[1], sd = input$sds2[1]) * input$p2)  +
-              (dnorm(x, mean = input$mus2[2], sd = input$sds2[2]) * (1-input$p2)) },
-              alpha=0.5,linewidth=0.7,color = "blue")     +
-
-        ggplot2::scale_x_continuous(limits=c(min(input$mus1[1],input$mus2[1]) - 3*max(input$sds1,input$sds2)  , max(input$mus1[2],input$mus2[2]) + 3*max(input$sds1,input$sds2)))
-
-
-
-      }
-
-      if(input$dist == "beta"){
-        p1 = p1 + ggplot2::stat_function(fun = function(x) {(dbeta(x, shape1 = input$sp1[1], shape2 = input$sp1[2]))  },
-                                         alpha=0.5,linewidth=0.7,color = "black") +
-                  ggplot2::stat_function(fun = function(x) {(dbeta(x, shape1 = input$sp2[1], shape2 = input$sp2[2]))  },
-                                         alpha=0.5,linewidth=0.7,color = "blue")+
-                  ggplot2::scale_x_continuous(limits=c(0,1))
-
-      }
-
-      if(input$dist == "Weib"){
-
-        p1 = p1 + ggplot2::stat_function(fun = function(x) {(dweibull(x, shape = input$sps1[1], scale = input$scs1[1]) * input$p1)  +
-            (dweibull(x, shape = input$sps1[2], scale = input$scs1[2]) * (1-input$p1)) },alpha=0.5,linewidth=0.7,color = "black") +
-          ggplot2::stat_function(fun = function(x) {(dweibull(x, shape = input$sps2[1], scale = input$scs2[1]) * input$p2)  +
-                (dweibull(x, shape = input$sps2[2], scale = input$scs2[2]) * (1-input$p2)) },alpha=0.5,linewidth=0.7,color = "blue") +
-          ggplot2::scale_x_continuous(limits=c(0  , 5*max(input$scs1,input$scs2)*log(2)^(1/min(input$sps1,input$sps2))))
-
-      }
-
-      if(input$dist == "lnorm"){
-        p1 = p1 + ggplot2::stat_function(fun = function(x) {(dlnorm(x, mean = input$mus1[1], sd = input$sds1[1]) * input$p1)  +
-            (dlnorm(x, mean = input$mus1[2], sd = input$sds1[2]) * (1-input$p1)) },
-            alpha=0.5,linewidth=0.7,color = "black") +
-                  ggplot2::stat_function(fun = function(x) {(dlnorm(x, mean = input$mus2[1], sd = input$sds2[1]) * input$p2)  +
-                    (dlnorm(x, mean = input$mus2[2], sd = input$sds2[2]) * (1-input$p2)) },
-                     alpha=0.5,linewidth=0.7,color = "blue")  +
-          ggplot2::scale_x_continuous(limits=c(0  , max(input$mus1[2],input$mus2[2]) + 6*max(input$sds1,input$sds2)))
-      }
-
-
+        ggplot2::theme(legend.title = ggplot2::element_blank()) +
+        ggplot2::scale_color_manual(values =
+                                      c("#5858b9", "#b95858"))
+      
+      p1 <- p1 +
+        ggplot2::stat_function(fun = dens_funs$f1,
+                               alpha=0.75, linewidth = 0.7, color = "#5858b9" ) +
+        ggplot2::stat_function(fun = dens_funs$f2,
+                               alpha=0.75, linewidth = 0.7, color = "#b95858") +
+        scale_x_continuous(limits = c(xmin,xmax))
+      
+      
       fig1 = plotly::ggplotly(p1)
-
-      # p2 = plotly::ggplotly(ggplot2::ggplot(data=ss()[["calcs"]],
-      #                                       ggplot2::aes(x=Test,y=value,color=variable)) +
-      #                         ggplot2::geom_point(position = ggplot2::position_dodge(width = .25)) +
-      #                         ggplot2::theme_classic(14) +
-      #                         ggplot2::ylab("Probability") +
-      #                         ggplot2::xlab("Test") +
-      #                         ggplot2::theme(legend.title=ggplot2::element_blank(),
-      #                                        legend.text = ggplot2::element_text(10),
-      #                                        axis.text.x = ggplot2::element_text(angle=45,hjust=1)) +
-      #                         ggplot2::scale_color_manual(values=c("black","red")) +
-      #                         ggplot2::coord_cartesian(ylim=c(-.02,1.01)))
 
       if(vals$ss$Test[1] != "Example of selected tests" ){
         p2 = ggplot2::ggplot(data =vals$ss, ggplot2::aes(
@@ -569,13 +428,13 @@ mod_distribDiffModule_server <- function(id){
           ggplot2::labs(color=NULL)+
           ggplot2::theme(
             legend.title = ggplot2::element_blank(),
-            legend.text = ggplot2::element_text(10),
             axis.text.x = ggplot2::element_text(angle = 45, hjust = 1)
           ) +
           ggplot2::scale_color_manual(values = c("black", "red")) +
           ggplot2::coord_cartesian(ylim = c(-.01, 1.01))
       }  else {
         p2 = ggplot2::ggplot()+
+          ggplot2::theme_classic(14) +
           ggplot2::geom_text(ggplot2::aes(1,0.5,label="Please run simulation to plot results",color="darkred"))+
           ggplot2::theme_classic()+ggplot2::theme(legend.key = ggplot2::element_rect(fill = "white"), legend.text = ggplot2::element_text(color = "white"), legend.title = ggplot2::element_text(color = "white")) +
           ggplot2::guides(color = ggplot2::guide_legend(override.aes = list(color = NA)))+

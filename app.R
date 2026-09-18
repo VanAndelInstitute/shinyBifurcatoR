@@ -6,10 +6,3 @@ pkgload::load_all(export_all = TRUE,helpers = FALSE,attach_testthat = FALSE)
 options( "golem.app.prod" = TRUE,repos = BiocManager::repositories())
 shinyBifurcatoR::run_app() # add parameters here (if any)
 
-
-
-
-
-
-
-

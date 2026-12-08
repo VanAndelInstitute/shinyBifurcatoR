@@ -107,8 +107,8 @@ mod_bimodalityModule_ui <- function(id) {
               "Mclust unequal variance" = "mclust_V",
               "Normal mixR" = "NmixR",
               "Weibull mixR" = "WmixR",
-              "Log normal mixR" =" LNmixR",
-              "Gamma mixR" =" GmixR",
+              "Log normal mixR" = "LNmixR",
+              "Gamma mixR" = "GmixR",
               "Bimodality Coefficient" = "mt",
               "Silverman Bandwidth test" = "SI",
               "Hall and York Bandwidth test" = "HY",
@@ -197,22 +197,22 @@ mod_bimodalityModule_server <- function(id) {
                  updateNumericInput(session,"mean1",min = mean_min,max=mean_max,value = init_mean1)
                  updateNumericInput(session,"mean2",min = mean_min,max=mean_max, value = init_mean2)
                  
-                 sd1_max = case_when(input$dist == "beta" ~ sqrt(input$mean1*(1-input$mean1))*0.999,
-                                     TRUE~ 0.00001) # For beta: sd^2 must be < mean*(1-mean)
-                 sd2_max = case_when(input$dist == "beta" ~ sqrt(input$mean2*(1-input$mean2))*0.999,
-                                     TRUE~ 0.00001) # For beta: sd^2 must be < mean*(1-mean)
+                 sd1_max = case_when(input$dist == "beta" ~ sqrt(init_mean1*(1-init_mean1))*0.999,
+                                     TRUE~ Inf) # For beta: sd^2 must be < mean*(1-mean)
+                 sd2_max = case_when(input$dist == "beta" ~ sqrt(init_mean2*(1-init_mean2))*0.999,
+                                     TRUE~ Inf) # For beta: sd^2 must be < mean*(1-mean)
                  
                  updateNumericInput(session,"sd1",min = 0.00001,max=sd1_max,value = init_sd1)
                  updateNumericInput(session,"sd2",min = 0.00001,max=sd2_max,value = init_sd2)
                  
                  },ignoreInit = TRUE)
                  
-                 observeEvent(c(input$mean1, input$mean1, input$sd1, input$sd2, input$n1, input$n2, input$nsim, input$alpha ),
+                 observeEvent(c(input$mean1, input$mean2, input$sd1, input$sd2, input$n1, input$n2, input$nsim, input$alpha ),
                               {vals$ss = data.frame(Test=rep("Example of selected tests",2), "Sample.sizes" = "[n1, n2]",value=c(1,0),variable=c("Power","FP"))})
                  
                  
                  observeEvent(input$runsim2,{
-                   validate(need(length(input$tests),"Please select a test"))
+                   validate(need(length(input$checkGroup2),"Please select a test"))
                    
                    showPageSpinner()
                    
@@ -254,7 +254,7 @@ mod_bimodalityModule_server <- function(id) {
                      need(is.numeric(input$n1) ,
                           "Plots will update once all distribution parameters are entered"),
                      need(is.numeric(input$n2) ,
-                          "Plots will update once all distribution parameters are entered"),
+                          "Plots will update once all distribution parameters are entered")
                    )
                    params = try(convert_params(input$dist,list(list(mean = input$mean1,sd = input$sd1), list(mean = input$mean2,sd = input$sd2))))
                    validate(
@@ -289,7 +289,7 @@ mod_bimodalityModule_server <- function(id) {
                      beta = list(
                        f = function(x){ dbeta(x, shape1 = params[[1]]$shape1, shape2 = params[[1]]$shape2)*p +
                               dbeta(x, shape1 = params[[2]]$shape1, shape2 = params[[2]]$shape2)*(1-p)}
-                     ),
+                     )
                      
                    )
                    
@@ -348,6 +348,8 @@ mod_bimodalityModule_server <- function(id) {
 
                  output$paramsTable <- DT::renderDataTable( vals$tbl )
 
+                 output$testPrint <- shiny::renderPrint( input$checkGroup2 )
+
                  output$downloadParams <- shiny::downloadHandler(
 
                    filename = function() {
@@ -355,7 +357,7 @@ mod_bimodalityModule_server <- function(id) {
                    },
 
                    content = function(file) {
-                     write.csv(paramsTable(), file, row.names = FALSE)
+                     write.csv(vals$tbl, file, row.names = FALSE)
                    }
                  )
 

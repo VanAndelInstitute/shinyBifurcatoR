@@ -28,12 +28,19 @@ ggplot_table <- function(data){
       .by = 'group'
     )
 
+    cols <- viridisLite::viridis(
+      length(unique(data$group)),
+      option = "D",
+      begin = 0.10,
+      end = 0.90
+    )
+
     plot_table = Exp_data |>
       gt() |>
       data_color(
         columns = group,
         method = "auto",
-        palette = c("darkorchid4","springgreen3","darkblue","orange")
+        palette = cols
       ) |>
       tab_spanner(
         label = 'Summary Statistics',

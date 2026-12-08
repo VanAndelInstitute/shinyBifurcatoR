@@ -20,6 +20,7 @@ app_ui <- function(request) {
           shinydashboard::menuItem('Mean/Variance Effect Tests', tabName = 'meanvar'),
           shinydashboard::menuItem('Bimodality Tests', tabName = 'bimodal'),
           shinydashboard::menuItem('Distribution Tests', tabName = 'distribdiff'),
+          shinydashboard::menuItem('Cluster Tests', tabName = 'copuladiff'),
           shinydashboard::menuItem('Analyze Data', tabName = 'analysis')
         ) # END sidebarMenu
       ), # END dashboardSidebar,
@@ -35,6 +36,7 @@ app_ui <- function(request) {
           shinydashboard::tabItem(tabName = 'meanvar', mod_meanvarModule_ui('meanvarModule')),
           shinydashboard::tabItem(tabName = 'bimodal', mod_bimodalityModule_ui('bimodalityModule')),
           shinydashboard::tabItem(tabName = 'distribdiff', mod_distribDiffModule_ui('distribDiffModule')),
+          shinydashboard::tabItem(tabName = 'copuladiff', mod_copulaDiffModule_ui('copulaDiffModule')),
           shinydashboard::tabItem(tabName = 'analysis', mod_analysisModule_ui('analysisModule'))
 
         ),

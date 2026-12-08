@@ -75,9 +75,9 @@ mod_analysisModule_ui <- function(id) {
               inputId = ns("meaneff"),
               label = "Mean Methods",
               choices = c(
-                "ANOVA",
-                "Non-parametric ANOVA",
-                "Permutations (Raw)"
+                "Parametric ANOVA" = "anova.p",
+                "Non-parametric ANOVA" = "anova.np",
+                "Permutations (Raw)" = "perm.raw"
               )
             )
           ),
@@ -88,10 +88,10 @@ mod_analysisModule_ui <- function(id) {
               inputId = ns("vareff"),
               label = "Variance Methods",
               choices = c(
-                "Levene",
-                "Permutations (MAD)",
-                "Permutations (Gini Index)",
-                "Permutations (SD)"
+                "Levene" = "Levene",
+                "Permutations (MAD)" = "perm.mad",
+                "Permutations (GiniMd)" = "perm.ginimd",
+                "Permutations (SD)" = "perm.sd"
               )
             )
           ),

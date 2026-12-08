@@ -13,7 +13,7 @@
 #' @importFrom shiny NS tagList
 mod_copulaDiffModule_ui <- function(id){
   ns <- NS(id)
-  
+
   shinydashboard::tabItem(tabName = 'copuladiff',
                           shiny::fluidRow(
                             shinyjs::useShinyjs(),
@@ -24,8 +24,8 @@ mod_copulaDiffModule_ui <- function(id){
                                 title = tagList("Global settings",
                                                 bsplus::shiny_iconlink() %>%
                                                   bsplus::bs_embed_popover(
-                                                    title = "What these control", 
-                                                    content =  "Distribution determines what’s simulated. Alpha and nsim control inference threshold and simulation precision (larger nsim will increase run time).", 
+                                                    title = "What these control",
+                                                    content =  "Distribution determines what’s simulated. Alpha and nsim control inference threshold and simulation precision (larger nsim will increase run time).",
                                                     placement ="right"
                                                   )),
                                 collapsible = T,
@@ -39,31 +39,31 @@ mod_copulaDiffModule_ui <- function(id){
                                               'Gamma' = "gamma"),
                                   selected = 'norm'
                                 ),
-                                
+
                                 shinyWidgets::sliderTextInput(
                                   inputId = ns('alpha'),
                                   label = 'Significance level',
                                   choices = c(0.00000001,0.0001, 0.001,0.01,0.05,0.1,0.2),
                                   selected = 0.05
                                 ),
-                                
+
                                 shinyWidgets::sliderTextInput(
                                   inputId = ns('nsim'),
                                   label = 'Number of Simulations',
                                   choice = c(10,50,100,500,1000,5000),
                                   selected = 100
-                                ) 
-                                
+                                )
+
                               ),
-                              
+
                               shinydashboard::box(
-                                
+
                                 width = NULL,
                                 title = tagList( tags$span( "Cluster 1"),
                                                  bsplus::shiny_iconlink() %>%
                                                    bsplus::bs_embed_popover(
-                                                     title = "What these control", 
-                                                     content =  "Mean, standard deviation of the first cluster. X is the first dimension, Y the second. n and rho apply to both variables; n is the number of samples in cluster 1, rho is the correlation between the two (range -1 to 1).", 
+                                                     title = "What these control",
+                                                     content =  "Mean, standard deviation of the first cluster. X is the first dimension, Y the second. n and rho apply to both variables; n is the number of samples in cluster 1, rho is the correlation between the two (range -1 to 1).",
                                                      placement ="right"
                                                    )),
                                 div(class = paste0("param-grid-", 1),
@@ -71,46 +71,46 @@ mod_copulaDiffModule_ui <- function(id){
                                     div(style = "display: flex; align-items: center; gap: 8px;",
                                         tags$div(style = "width: 80px;", ""),
                                         tags$div(class = "colhead", style = "width: 120px;", "n"),
-                                        tags$div(class = "colhead", style = "width: 120px;", "rho"),
+                                        tags$div(class = "colhead", style = "width: 120px;", "rho")
                                     ),
                                     # Mode 1 row
                                     div(style = "display: flex; align-items: center; gap: 8px;",
                                         tags$div(class = "mode-label", style = "width: 80px; margin-bottom: 16px;", "Both"),
                                         numericInput(ns("n1"), label = NULL, value = 15,  step = 0.1,min = 2, width = "120px"),
-                                        numericInput(ns("rho1"),   label = NULL, value = 0,  step = 0.1, min = -1, max = 1, width = "120px"),
-                                    ),
+                                        numericInput(ns("rho1"),   label = NULL, value = 0,  step = 0.1, min = -1, max = 1, width = "120px")
+                                    )
                                 ),
                                 div(class = paste0("param-grid-", 1),
                                     # Header row
                                     div(style = "display: flex; align-items: center; gap: 8px;",
                                         tags$div(style = "width: 80px;", ""),
                                         tags$div(class = "colhead", style = "width: 120px;", "Mean"),
-                                        tags$div(class = "colhead", style = "width: 120px;", "SD"),
+                                        tags$div(class = "colhead", style = "width: 120px;", "SD")
                                     ),
                                     # X parameters
                                     div(style = "display: flex; align-items: center; gap: 8px;",
                                         tags$div(class = "mode-label", style = "width: 80px; margin-bottom: 16px;", "X"),
                                         numericInput(ns("mean1_1"), label = NULL, value = 0,  step = 0.1, width = "120px"),
-                                        numericInput(ns("sd1_1"),   label = NULL, value = 1,  step = 0.1, min = 0.00001, width = "120px"),
+                                        numericInput(ns("sd1_1"),   label = NULL, value = 1,  step = 0.1, min = 0.00001, width = "120px")
                                     ),
                                     # Y parameters
                                     div(style = "display: flex; align-items: center; gap: 8px;",
                                         tags$div(class = "mode-label", style = "width: 80px; margin-bottom: 16px;", "Y"),
                                         numericInput(ns("mean2_1"), label = NULL, value = 4, step = 0.1, width = "120px"),
-                                        numericInput(ns("sd2_1"),   label = NULL, value = 4, step = 0.1, min = 0.00001, width = "120px"),
+                                        numericInput(ns("sd2_1"),   label = NULL, value = 4, step = 0.1, min = 0.00001, width = "120px")
                                     )
                                 ),
-                                
+
                                 collapsible = T),
-                              
-                              
+
+
                               shinydashboard::box(
                                 width = NULL,
                                 title = tagList( tags$span( "Cluster 2"),
                                                  bsplus::shiny_iconlink() %>%
                                                    bsplus::bs_embed_popover(
-                                                     title = "What these control", 
-                                                     content =  "Mean, standard deviation of the first cluster. X is the first dimension, Y the second. n and rho apply to both variables; n is the number of samples in cluster 1, rho is the correlation between the two (range -1 to 1).", 
+                                                     title = "What these control",
+                                                     content =  "Mean, standard deviation of the first cluster. X is the first dimension, Y the second. n and rho apply to both variables; n is the number of samples in cluster 1, rho is the correlation between the two (range -1 to 1).",
                                                      placement ="right"
                                                    )),
                                 div(class = paste0("param-grid-", 1),
@@ -118,46 +118,46 @@ mod_copulaDiffModule_ui <- function(id){
                                     div(style = "display: flex; align-items: center; gap: 8px;",
                                         tags$div(style = "width: 80px;", ""),
                                         tags$div(class = "colhead", style = "width: 80px;", "n"),
-                                        tags$div(class = "colhead", style = "width: 80px;", "rho"),
+                                        tags$div(class = "colhead", style = "width: 80px;", "rho")
                                     ),
                                     # Mode 1 row
                                     div(style = "display: flex; align-items: center; gap: 8px;",
                                         tags$div(class = "mode-label", style = "width: 80px; margin-bottom: 16px;", "Both"),
                                         numericInput(ns("n2"), label = NULL, value = 15,  step = 0.1,min=2, width = "120px"),
-                                        numericInput(ns("rho2"),   label = NULL, value = 0,  step = 0.1, min = -1, max = 1, width = "120px"),
-                                    ),
+                                        numericInput(ns("rho2"),   label = NULL, value = 0,  step = 0.1, min = -1, max = 1, width = "120px")
+                                    )
                                 ),
                                 div(class = paste0("param-grid-", 1),
                                     # Header row
                                     div(style = "display: flex; align-items: center; gap: 8px;",
                                         tags$div(style = "width: 80px;", ""),
                                         tags$div(class = "colhead", style = "width: 120px;", "Mean"),
-                                        tags$div(class = "colhead", style = "width: 120px;", "SD"),
+                                        tags$div(class = "colhead", style = "width: 120px;", "SD")
                                     ),
                                     # X parameters
                                     div(style = "display: flex; align-items: center; gap: 8px;",
                                         tags$div(class = "mode-label", style = "width: 80px; margin-bottom: 16px;", "X"),
                                         numericInput(ns("mean1_2"), label = NULL, value = 4,  step = 0.1, width = "120px"),
-                                        numericInput(ns("sd1_2"),   label = NULL, value = 1,  step = 0.1, min = 0.00001, width = "120px"),
+                                        numericInput(ns("sd1_2"),   label = NULL, value = 1,  step = 0.1, min = 0.00001, width = "120px")
                                     ),
                                     # Y parameters
                                     div(style = "display: flex; align-items: center; gap: 8px;",
                                         tags$div(class = "mode-label", style = "width: 80px; margin-bottom: 16px;", "Y"),
                                         numericInput(ns("mean2_2"), label = NULL, value = 10, step = 0.1, width = "120px"),
-                                        numericInput(ns("sd2_2"),   label = NULL, value = 2, step = 0.1, min = 0.00001, width = "120px"),
+                                        numericInput(ns("sd2_2"),   label = NULL, value = 2, step = 0.1, min = 0.00001, width = "120px")
                                     )
                                 ),
                                 collapsible = T),
-                              
-                              
+
+
                               shinydashboard::box(
-                                
+
                                 width = NULL,
                                 title = tagList( "Test selection",
                                                  bsplus::shiny_iconlink() %>%
                                                    bsplus::bs_embed_popover(
-                                                     title = "What these control", 
-                                                     content =  "Three sets of tests to choose from. You may pick as many as you want and you may select more than one type of test (e.g. a mean difference and a variance difference), but it will increase run time.", 
+                                                     title = "What these control",
+                                                     content =  "Three sets of tests to choose from. You may pick as many as you want and you may select more than one type of test (e.g. a mean difference and a variance difference), but it will increase run time.",
                                                      placement ="right"
                                                    )),
                                 shinyWidgets::pickerInput(
@@ -165,7 +165,7 @@ mod_copulaDiffModule_ui <- function(id){
                                   label = 'Select Effect:',
                                   choices = c('Cluster tests' = "clusters")
                                 ),
-                                
+
                                 shiny::conditionalPanel(
                                   condition = sprintf('input["%s"] == "clusters"', ns("effect")),
                                   shiny::checkboxGroupInput(
@@ -181,26 +181,26 @@ mod_copulaDiffModule_ui <- function(id){
                                   )
                                 ),
                                 shiny::h5("To run simulations, be sure all of your parameters are set as desired and hit the 'Run Simulation' button. Please be patient as simualtions can take awhile to run."),
-                                
+
                                 shinyWidgets::actionBttn(inputId = ns("runsim3"),
                                                          label = "Run Simulation",
                                                          style = "gradient",
                                                          color = "primary",
                                                          size = "sm"),
                                 collapsible = T),
-                              
+
                               shinydashboard::box(
-                                
+
                                 width = NULL,
-                                
+
                                 shiny::h5("To save parameters, enter file name and click the Download button:"),
-                                
+
                                 shiny::textInput(
                                   inputId = ns("filename"),
                                   label = "File Name",
                                   value = "params3"
                                 ),
-                                
+
                                 shinyWidgets::downloadBttn(
                                   outputId = ns("downloadParams"),
                                   label = "Download",
@@ -210,7 +210,7 @@ mod_copulaDiffModule_ui <- function(id){
                                 ),
                                 collapsible = T)
                             ), # END FIRST COLUMN
-                            
+
                             shiny::column(
                               width = 9,
                               shinydashboard::box(width = NULL,
@@ -229,7 +229,7 @@ mod_copulaDiffModule_server <- function(id){
   moduleServer( id, function(input, output, session){
     vals <- reactiveValues(ss = data.frame(Test=rep("Example of selected tests",2), Sample.sizes = "[n1, n2]",value=c(1,0),variable=c("Power","FP")),
                            tbl = data.frame(Distribution = "TBD",Parameters_Group_A = c(""),Parameters_Group_B = c(""), Test="Example of selected tests", Power=1,FP = 0, "Sample.sizes" = "[n1, n2]"))
-    
+
     #If any params are reset, the output plot should be reset accordingly
     observeEvent(c(input$nsim, input$alpha,
                    input$mean1_1, input$sd1_1, input$n1_1,
@@ -237,57 +237,61 @@ mod_copulaDiffModule_server <- function(id){
                    input$mean1_2, input$sd1_2, input$n1_2,
                    input$mean2_2, input$sd2_2, input$n2_2),
                  {vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", value=c(1,0),variable=c("Power","FP"))})
-    
+
     observeEvent(input$dist,{
       vals$ss = data.frame(Test=rep("Example of selected tests",2),  "Sample.sizes" = "[n1, n2]", value=c(1,0),variable=c("Power","FP"))
       mean_min = case_when(input$dist != "norm" ~ 0.00001,
                            .default = NULL)
       mean_max = case_when(input$dist == "beta" ~ 0.99999,
                            .default = NULL)
-      
+
       init_mean1 = case_when(input$dist == "norm" ~ 0,
                              input$dist == "beta" ~ 0.2,
                              TRUE ~ 1)
-      
+
       init_mean2 = case_when(input$dist == "beta" ~ 0.8,
                              TRUE ~ 4)
-      
+
       init_sd1 = case_when(input$dist == "beta" ~ 0.1,
                            TRUE ~ 1)
-      
+
       init_sd2 = case_when(input$dist == "beta" ~ 0.05,
                            TRUE ~ 2)
-      
+
       updateNumericInput(session,"mean1_1",min = mean_min,max=mean_max,value = init_mean1)
       updateNumericInput(session,"mean2_1",min = mean_min,max=mean_max, value = init_mean2)
-      
+
       updateNumericInput(session,"mean1_2",min = mean_min,max=mean_max,value = init_mean1*0.5)
       updateNumericInput(session,"mean2_2",min = mean_min,max=mean_max, value = init_mean2*0.5)
-      
-      
-      sd1_max = case_when(input$dist == "beta" ~ sqrt(input$mean1*(1-input$mean1))*0.999,
-                          TRUE~ 0.00001) # For beta: sd^2 must be < mean*(1-mean)
-      sd2_max = case_when(input$dist == "beta" ~ sqrt(input$mean2*(1-input$mean2))*0.999,
-                          TRUE~ 0.00001) # For beta: sd^2 must be < mean*(1-mean)
-      
-      updateNumericInput(session,"sd1_1",min = 0.00001,max=sd1_max,value = init_sd1)
-      updateNumericInput(session,"sd2_1",min = 0.00001,max=sd2_max,value = init_sd2)
-      
-      
-      updateNumericInput(session,"sd1_2",min = 0.00001,max=sd1_max,value = init_sd1*0.5)
-      updateNumericInput(session,"sd2_2",min = 0.00001,max=sd2_max,value = init_sd2*0.5)
-      
-    },ignoreInit = TRUE)  
-    
-    
-    
-    
+
+
+      sd1_max_1 = case_when(input$dist == "beta" ~ sqrt(init_mean1*(1-init_mean1))*0.999,
+                          TRUE~ Inf) # For beta: sd^2 must be < mean*(1-mean)
+      sd2_max_1 = case_when(input$dist == "beta" ~ sqrt(init_mean2*(1-init_mean2))*0.999,
+                          TRUE~ Inf) # For beta: sd^2 must be < mean*(1-mean)
+      sd1_max_2 = case_when(input$dist == "beta" ~ sqrt((init_mean1*0.5)*(1-init_mean1*0.5))*0.999,
+                          TRUE~ Inf) # For beta: sd^2 must be < mean*(1-mean)
+      sd2_max_2 = case_when(input$dist == "beta" ~ sqrt((init_mean2*0.5)*(1-init_mean2*0.5))*0.999,
+                          TRUE~ Inf) # For beta: sd^2 must be < mean*(1-mean)
+
+      updateNumericInput(session,"sd1_1",min = 0.00001,max=sd1_max_1,value = init_sd1)
+      updateNumericInput(session,"sd2_1",min = 0.00001,max=sd2_max_1,value = init_sd2)
+
+
+      updateNumericInput(session,"sd1_2",min = 0.00001,max=sd1_max_2,value = init_sd1*0.5)
+      updateNumericInput(session,"sd2_2",min = 0.00001,max=sd2_max_2,value = init_sd2*0.5)
+
+    },ignoreInit = TRUE)
+
+
+
+
     observeEvent(input$runsim3,{
       validate(need(length(input$clust),"Please select a test"))
       showPageSpinner()
       params = list(cluster1 = list(list(mean = input$mean1_1,sd = input$sd1_1),list(mean = input$mean2_1,sd = input$sd2_1)),
                     cluster2 = list(list(mean = input$mean1_2,sd = input$sd1_2),list(mean = input$mean2_2,sd = input$sd2_2)))
-      
+
 
       calcs = data.frame(data.frame(est_pow_2_clust_copula(n = c(input$n1,input$n2),
                                                        alpha = input$alpha,
@@ -295,19 +299,18 @@ mod_copulaDiffModule_server <- function(id){
                                                        dist = input$dist,
                                                        params = params,
                                                        tests = input$clust)),
-                         Sample.sizes = paste0("[",input$n1_1,"/",input$n2_1,", ",input$n1_1,"/",input$n2_1,"]"),
+                         Sample.sizes = paste0("[",input$n1,", ",input$n2,"]"),
                          Parameters_Group_A = paste(paste(names(unlist(params$cluster1)), unlist(params$cluster1), sep = ": "),collapse=" "),
                          Parameters_Group_B = paste(paste(names(unlist(params$cluster2)), unlist(params$cluster2), sep = ": "),collapse=" "))
 
-      print(calcs)
       hidePageSpinner()
-      # vals$ss = vals$ss[vals$ss$Test != "Example of selected tests",]
-      # vals$tbl = vals$tbl[vals$tbl$Test != "Example of selected tests",]
-      # vals$ss <- reshape2::melt(calcs,id.vars=c("Test","Sample.sizes","Parameters_Group_A","Parameters_Group_B"))
-      # calcs$Distribution = input$dist
-      # vals$tbl <-  rbind(vals$tbl,calcs)
+      vals$ss = vals$ss[vals$ss$Test != "Example of selected tests",]
+      vals$tbl = vals$tbl[vals$tbl$Test != "Example of selected tests",]
+      vals$ss <- reshape2::melt(calcs,id.vars=c("Test","Sample.sizes","Parameters_Group_A","Parameters_Group_B"))
+      calcs$Distribution = input$dist
+      vals$tbl <-  rbind(vals$tbl,calcs)
     })
-    
+
     output$pplt <- plotly::renderPlotly({
       validate(
         need(is.numeric(input$mean1_1) ,
@@ -410,7 +413,7 @@ mod_copulaDiffModule_server <- function(id){
                        gamma   = draw_cop_gamma,
                        beta    = draw_cop_beta
     )
-    
+
       dat <- rbind(draw_fun(n_draw = n_draw.vec[1], p_list = params$cluster1, rho_draw = input$rho1),
                    draw_fun(n_draw = n_draw.vec[2], p_list = params$cluster2, rho_draw = input$rho2))
 
@@ -441,7 +444,7 @@ mod_copulaDiffModule_server <- function(id){
             legend.title = ggplot2::element_blank(),
             axis.text.x = ggplot2::element_text(angle = 45, hjust = 1)
           ) +
-          ggplot2::scale_color_manual(values = c("black", "red")) +
+          ggplot2::scale_color_manual(values = c("black", "red","grey")) +
           ggplot2::coord_cartesian(ylim = c(-.01, 1.01))
       }  else {
         p2 = ggplot2::ggplot()+
@@ -457,17 +460,17 @@ mod_copulaDiffModule_server <- function(id){
       plotly::subplot(fig1, fig2, nrows=1,margin=c(0.02,0.02,.21,.21))
 
     })
-    
+
     output$paramsTable <- DT::renderDataTable( vals$tbl )
-    
+
     output$downloadParams <- shiny::downloadHandler(
-      
+
       filename = function() {
         paste0(input$filename, ".csv")
       },
-      
+
       content = function(file) {
-        write.csv(paramsTable(), file, row.names = FALSE)
+        write.csv(vals$tbl, file, row.names = FALSE)
       }
     )
   })

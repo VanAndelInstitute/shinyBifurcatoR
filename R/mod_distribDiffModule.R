@@ -265,17 +265,21 @@ mod_distribDiffModule_server <- function(id){
       updateNumericInput(session,"mean2_2",min = mean_min,max=mean_max, value = init_mean2*0.5)
       
       
-      sd1_max = case_when(input$dist == "beta" ~ sqrt(input$mean1*(1-input$mean1))*0.999,
-                          TRUE~ 0.00001) # For beta: sd^2 must be < mean*(1-mean)
-      sd2_max = case_when(input$dist == "beta" ~ sqrt(input$mean2*(1-input$mean2))*0.999,
-                          TRUE~ 0.00001) # For beta: sd^2 must be < mean*(1-mean)
+      sd1_max_1 = case_when(input$dist == "beta" ~ sqrt(init_mean1*(1-init_mean1))*0.999,
+                          TRUE~ Inf) # For beta: sd^2 must be < mean*(1-mean)
+      sd2_max_1 = case_when(input$dist == "beta" ~ sqrt(init_mean2*(1-init_mean2))*0.999,
+                          TRUE~ Inf) # For beta: sd^2 must be < mean*(1-mean)
+      sd1_max_2 = case_when(input$dist == "beta" ~ sqrt((init_mean1*0.5)*(1-init_mean1*0.5))*0.999,
+                          TRUE~ Inf) # For beta: sd^2 must be < mean*(1-mean)
+      sd2_max_2 = case_when(input$dist == "beta" ~ sqrt((init_mean2*0.5)*(1-init_mean2*0.5))*0.999,
+                          TRUE~ Inf) # For beta: sd^2 must be < mean*(1-mean)
       
-      updateNumericInput(session,"sd1_1",min = 0.00001,max=sd1_max,value = init_sd1)
-      updateNumericInput(session,"sd2_1",min = 0.00001,max=sd2_max,value = init_sd2)
+      updateNumericInput(session,"sd1_1",min = 0.00001,max=sd1_max_1,value = init_sd1)
+      updateNumericInput(session,"sd2_1",min = 0.00001,max=sd2_max_1,value = init_sd2)
       
       
-      updateNumericInput(session,"sd1_2",min = 0.00001,max=sd1_max,value = init_sd1*0.5)
-      updateNumericInput(session,"sd2_2",min = 0.00001,max=sd2_max,value = init_sd2*0.5)
+      updateNumericInput(session,"sd1_2",min = 0.00001,max=sd1_max_2,value = init_sd1*0.5)
+      updateNumericInput(session,"sd2_2",min = 0.00001,max=sd2_max_2,value = init_sd2*0.5)
       
       },ignoreInit = TRUE)  
       
@@ -458,7 +462,7 @@ mod_distribDiffModule_server <- function(id){
       },
 
       content = function(file) {
-        write.csv(paramsTable(), file, row.names = FALSE)
+        write.csv(vals$tbl, file, row.names = FALSE)
       }
     )
   })

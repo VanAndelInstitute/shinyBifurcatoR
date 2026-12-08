@@ -20,7 +20,9 @@ app_server <- function(input, output, session) {
     if (input$tabs == 'distribdiff') {
       mod_distribDiffModule_server("distribDiffModule")
     }
-
+    if (input$tabs == 'copuladiff') {
+      mod_copulaDiffModule_server("copulaDiffModule")
+    }
     if (input$tabs == 'analysis') {
       mod_analysisModule_server("analysisModule")
     }
@@ -35,6 +37,7 @@ app_server <- function(input, output, session) {
         shinydashboard::menuItem('Mean/Variance Effect Tests', tabName = 'meanvar'),
         shinydashboard::menuItem('Bimodality Tests', tabName = 'bimodal'),
         shinydashboard::menuItem('Distribution Tests', tabName = 'distribdiff'),
+        shinydashboard::menuItem('Cluster Tests', tabName = 'copuladiff'),
         shinydashboard::menuItem('Analyze Data', tabName = 'analysis')
 
       ) # END sidebarMenu

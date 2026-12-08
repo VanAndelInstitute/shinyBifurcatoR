@@ -239,17 +239,17 @@ mod_meanvarModule_server <- function(id) {
                                            updateNumericInput(session,"mean1",min = mean_min,max=mean_max,value = init_mean1)
                                            updateNumericInput(session,"mean2",min = mean_min,max=mean_max, value = init_mean2)
 
-                                           sd1_max = case_when(input$dist == "beta" ~ sqrt(input$mean1*(1-input$mean1))*0.999,
-                                                               TRUE~ 0.00001) # For beta: sd^2 must be < mean*(1-mean)
-                                           sd2_max = case_when(input$dist == "beta" ~ sqrt(input$mean2*(1-input$mean2))*0.999,
-                                                               TRUE~ 0.00001) # For beta: sd^2 must be < mean*(1-mean)
+                                           sd1_max = case_when(input$dist == "beta" ~ sqrt(init_mean1*(1-init_mean1))*0.999,
+                                                               TRUE~ Inf) # For beta: sd^2 must be < mean*(1-mean)
+                                           sd2_max = case_when(input$dist == "beta" ~ sqrt(init_mean2*(1-init_mean2))*0.999,
+                                                               TRUE~ Inf) # For beta: sd^2 must be < mean*(1-mean)
 
                                            updateNumericInput(session,"sd1",min = 0.00001,max=sd1_max,value = init_sd1)
                                            updateNumericInput(session,"sd2",min = 0.00001,max=sd2_max,value = init_sd2)
                                            
                  },ignoreInit = TRUE)
                  
-                 observeEvent(c(input$mean1, input$mean1, input$sd1, input$sd2, input$n1, input$n2, input$nsim, input$alpha ),
+                 observeEvent(c(input$mean1, input$mean2, input$sd1, input$sd2, input$n1, input$n2, input$nsim, input$alpha ),
                                 {vals$ss = data.frame(Test=rep("Example of selected tests",2), "Sample.sizes" = "[n1, n2]",value=c(1,0),variable=c("Power","FP"))})
 
                  observeEvent(input$runsim1,{
@@ -296,7 +296,7 @@ mod_meanvarModule_server <- function(id) {
                      need(is.numeric(input$n1) ,
                           "Plots will update once all distribution parameters are entered"),
                      need(is.numeric(input$n2) ,
-                          "Plots will update once all distribution parameters are entered"),
+                          "Plots will update once all distribution parameters are entered")
                    )
                    
                    
@@ -332,7 +332,7 @@ mod_meanvarModule_server <- function(id) {
                      beta = list(
                        f1 = function(x) dbeta(x, shape1 = params[[1]]$shape1, shape2 = params[[1]]$shape2),
                        f2 = function(x) dbeta(x, shape1 = params[[2]]$shape1, shape2 = params[[2]]$shape2)
-                     ),
+                     )
                      
                    )
 
@@ -407,7 +407,7 @@ mod_meanvarModule_server <- function(id) {
                    },
 
                    content = function(file) {
-                     write.csv(paramsTable(), file, row.names = FALSE)
+                     write.csv(vals$tbl, file, row.names = FALSE)
                    }
                  )
 

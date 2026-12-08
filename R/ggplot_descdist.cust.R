@@ -18,6 +18,7 @@
 #' @import ggplot2 data.table decisionSupportExtra
 #' @importFrom reshape2 melt
 #' @export
+
 ggplot_descdist.cust <- function(data){
 
   plot_lims <- lapply(unique(data$group), function(x){
@@ -51,6 +52,13 @@ ggplot_descdist.cust <- function(data){
 
   beta=beta[beta$x <= xmax+1,]
 
+  cols <- viridisLite::viridis(
+    length(unique(data$group)),
+    option = "D",
+    begin = 0.10,
+    end = 0.90
+  )
+
   p.desc =
     ggplot() + theme_classic(16) +
     geom_polygon(data = beta,
@@ -66,7 +74,7 @@ ggplot_descdist.cust <- function(data){
 
     coord_cartesian(xlim = c(0,xmax),ylim=c(0,ymax)) +
 
-    scale_color_manual(values=c("darkorchid4","springgreen3","darkblue","orange"))+
+    scale_color_manual(values=cols)+
     scale_size_manual(values = c(0.5,5)) +
     scale_shape_manual(values = c( 7, 3,8, 2)) +
     guides(color = "none",
